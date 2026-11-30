@@ -156,3 +156,20 @@ def test_recomendaciones_filtra_por_presupuesto_y_dias():
     ids = [o["destino"]["id"] for o in r.json()["opciones"]]
     assert barato in ids and caro not in ids
     assert client.post("/recomendaciones/99999").status_code == 404
+
+
+def test_recomendaciones_compara_el_presupuesto_con_el_costo_de_todo_el_grupo():
+    destino = {**DESTINO, "costo_transporte_local": 30000, "costo_alojamiento": 50000,
+               "costo_alimentacion": 20000, "costo_actividades": 0.1}
+    did = client.post("/destinos", json=destino).json()["id"]
+    grupo = {**SOLICITUD, "numero_personas": 3, "presupuesto": 300000.30}
+    sid = client.post("/solicitudes", json=grupo).json()["id"]
+
+    opciones = client.post(f"/recomendaciones/{sid}").json()["opciones"]
+    opcion = next(o for o in opciones if o["destino"]["id"] == did)
+    assert opcion["costo_base_estimado_por_persona"] == 100000.10
+    assert opcion["costo_base_estimado_grupo"] == 300000.30
+
+    client.put(f"/solicitudes/{sid}", json={**grupo, "presupuesto": 300000.29})
+    opciones = client.post(f"/recomendaciones/{sid}").json()["opciones"]
+    assert all(o["destino"]["id"] != did for o in opciones)

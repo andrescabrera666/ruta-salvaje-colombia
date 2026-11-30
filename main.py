@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -107,15 +108,20 @@ def recomendar_destinos(solicitud_id: int):
     if solicitud is None:
         raise HTTPException(404, "Solicitud no encontrada")
     pref = solicitud.preferencia_turistica.casefold().strip()
+    presupuesto_grupo = Decimal(str(solicitud.presupuesto))
     opciones = []
     for d in destinos.list():
-        costo = d.costo_transporte_local + d.costo_alojamiento + d.costo_alimentacion + d.costo_actividades
-        if costo <= solicitud.presupuesto and d.dias_recomendados <= solicitud.dias_disponibles:
+        costos = (d.costo_transporte_local, d.costo_alojamiento, d.costo_alimentacion, d.costo_actividades)
+        costo_persona = sum(Decimal(str(costo)) for costo in costos)
+        costo_grupo = costo_persona * solicitud.numero_personas
+        if costo_grupo <= presupuesto_grupo and d.dias_recomendados <= solicitud.dias_disponibles:
             tipo = d.tipo_turismo.casefold()
-            opciones.append({"destino": d, "costo_base_estimado_por_persona": costo,
+            opciones.append({"destino": d, "costo_base_estimado_por_persona": float(costo_persona),
+                             "costo_base_estimado_grupo": float(costo_grupo),
                              "coincide_preferencia": pref in tipo or tipo in pref})
     opciones.sort(key=lambda x: (not x["coincide_preferencia"], x["costo_base_estimado_por_persona"]))
     return {"solicitud_id": solicitud.id, "cantidad_opciones": len(opciones),
-            "nota": "Costos estimados por persona; no incluyen una tarifa aérea actual. "
+            "nota": "Los costos por persona y por grupo incluyen los gastos en el destino. "
+                    "La tarifa aérea se cotiza por separado. "
                     "Verifica precios y logística antes de reservar.",
             "opciones": opciones}

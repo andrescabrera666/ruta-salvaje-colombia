@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field, ConfigDict, HttpUrl, model_validator
 
 
 class DestinoCreate(BaseModel):
+    """Los costos del destino se expresan en pesos colombianos por persona para la estancia recomendada."""
+
     nombre: str = Field(min_length=2, max_length=100)
     departamento: str = Field(min_length=2, max_length=80)
     descripcion: str = Field(min_length=5, max_length=1000)
@@ -21,7 +23,7 @@ class Destino(DestinoCreate):
 
 class SolicitudViajeCreate(BaseModel):
     ciudad_origen: str = Field(min_length=2, max_length=100)
-    presupuesto: float = Field(gt=0, description="Presupuesto total en pesos colombianos")
+    presupuesto: float = Field(gt=0, description="Presupuesto total del grupo en pesos colombianos")
     dias_disponibles: int = Field(ge=1, le=90)
     preferencia_turistica: str = Field(min_length=2, max_length=100)
     numero_personas: int = Field(ge=1, le=50)
