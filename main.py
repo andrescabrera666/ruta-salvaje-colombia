@@ -1,18 +1,14 @@
-import os
+from contextlib import asynccontextmanager
 from decimal import Decimal
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 
 from app.routers import crud_router
-from crud import CSVRepository
+from app.database import crear_tablas, destinos, solicitudes, vuelos, itinerarios
 from models import (
     Destino, DestinoCreate, Itinerario, ItinerarioCreate,
     SolicitudViaje, SolicitudViajeCreate, Vuelo, VueloCreate,
 )
-
-# Carpeta de datos (se puede cambiar con la variable RSC_DATA_DIR, útil para pruebas)
-DATA = Path(os.environ.get("RSC_DATA_DIR", Path(__file__).parent / "data"))
 
 tags_metadata = [
     {"name": "Inicio", "description": "Bienvenida a la API"},
@@ -23,23 +19,19 @@ tags_metadata = [
     {"name": "Recomendaciones", "description": "Destinos sugeridos según presupuesto y días"},
 ]
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    crear_tablas()
+    yield
+
+
 app = FastAPI(
     title="Ruta Salvaje Colombia",
     description="API académica para recomendar destinos naturales según presupuesto y días disponibles.",
-    version="2.0.0",
+    version="3.0.0",
+    lifespan=lifespan,
     openapi_tags=tags_metadata,
 )
-
-
-def repo(nombre, modelo):
-    return CSVRepository(DATA / "activos" / f"{nombre}.csv",
-                         DATA / "eliminados" / f"{nombre}.csv", modelo)
-
-
-destinos = repo("destinos", Destino)
-solicitudes = repo("solicitudes", SolicitudViaje)
-vuelos = repo("vuelos", Vuelo)
-itinerarios = repo("itinerarios", Itinerario)
 
 
 @app.get("/", tags=["Inicio"], summary="Inicio")

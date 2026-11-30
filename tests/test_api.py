@@ -1,14 +1,12 @@
-import csv
-import os
-from pathlib import Path
-
-import pytest
+from sqlalchemy import inspect
+from sqlmodel import Session
 from fastapi.testclient import TestClient
 
+from app import database as db
+from app.tablas import DestinoDB, SolicitudDB, VueloDB
 from main import app
 
 client = TestClient(app)
-DATA = Path(os.environ["RSC_DATA_DIR"])
 
 DESTINO = {
     "nombre": "Cerros de Mavecure", "departamento": "Guainía",
@@ -23,20 +21,16 @@ VUELO = {"ciudad_origen": "Bogotá", "ciudad_destino": "Inírida", "precio": 450
          "proveedor": "Proveedor X", "url_compra": "https://www.ejemplo.com/"}
 
 
-def filas(carpeta, nombre):
-    with (DATA / carpeta / f"{nombre}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
 def test_inicio():
     r = client.get("/")
     assert r.status_code == 200 and r.json()["documentacion"] == "/docs"
 
 
-def test_los_csv_se_crean_en_carpetas_activos_y_eliminados():
-    for nombre in ("destinos", "solicitudes", "vuelos", "itinerarios"):
-        assert (DATA / "activos" / f"{nombre}.csv").exists()
-        assert (DATA / "eliminados" / f"{nombre}.csv").exists()
+def test_la_base_crea_tablas_y_claves_foraneas():
+    inspector = inspect(db.engine)
+    assert {"destinos", "solicitudes", "vuelos", "itinerarios"} <= set(inspector.get_table_names())
+    referencias = {fk["referred_table"] for fk in inspector.get_foreign_keys("itinerarios")}
+    assert referencias == {"destinos", "solicitudes", "vuelos"}
 
 
 def test_docs_agrupa_endpoints_por_secciones():
@@ -46,12 +40,13 @@ def test_docs_agrupa_endpoints_por_secciones():
     assert "default" not in tags
 
 
-def test_crear_y_consultar_destino_se_guarda_en_csv():
+def test_crear_y_consultar_destino_se_guarda_en_la_base():
     creado = client.post("/destinos", json=DESTINO)
     assert creado.status_code == 201
     did = creado.json()["id"]
     assert client.get(f"/destinos/{did}").json()["nombre"] == DESTINO["nombre"]
-    assert any(int(f["id"]) == did for f in filas("activos", "destinos"))
+    with Session(db.engine) as sesion:
+        assert sesion.get(DestinoDB, did).nombre == DESTINO["nombre"]
 
 
 def test_actualizar_destino():
@@ -65,14 +60,14 @@ def test_destino_rechaza_costo_negativo():
     assert r.status_code == 422
 
 
-def test_eliminar_mueve_el_registro_al_csv_de_eliminados():
+def test_eliminar_conserva_el_registro_con_fecha_de_eliminacion():
     did = client.post("/destinos", json={**DESTINO, "nombre": "Para borrar"}).json()["id"]
     assert client.delete(f"/destinos/{did}").status_code == 200
     assert client.get(f"/destinos/{did}").status_code == 404
-    assert all(int(f["id"]) != did for f in filas("activos", "destinos"))
-    borrados = [f for f in filas("eliminados", "destinos") if int(f["id"]) == did]
-    assert len(borrados) == 1 and borrados[0]["nombre"] == "Para borrar"
-    assert borrados[0]["fecha_eliminacion"]
+    assert client.get("/destinos").json() == []
+    with Session(db.engine) as sesion:
+        fila = sesion.get(DestinoDB, did)
+        assert fila.nombre == "Para borrar" and fila.fecha_eliminacion is not None
     assert any(h["id"] == did for h in client.get("/destinos/historial").json())
 
 
@@ -86,7 +81,8 @@ def test_restaurar_devuelve_el_registro_a_activos():
     r = client.post(f"/destinos/{did}/restaurar")
     assert r.status_code == 200
     assert client.get(f"/destinos/{did}").status_code == 200
-    assert all(int(f["id"]) != did for f in filas("eliminados", "destinos"))
+    with Session(db.engine) as sesion:
+        assert sesion.get(DestinoDB, did).fecha_eliminacion is None
     assert client.post(f"/destinos/{did}/restaurar").status_code == 404
 
 
@@ -117,14 +113,16 @@ def test_solicitud_crud_y_borrado_con_historial():
     assert client.get(f"/solicitudes/{sid}").status_code == 200
     assert client.put(f"/solicitudes/{sid}", json={**SOLICITUD, "numero_personas": 3}).json()["numero_personas"] == 3
     assert client.delete(f"/solicitudes/{sid}").status_code == 200
-    assert any(int(f["id"]) == sid for f in filas("eliminados", "solicitudes"))
+    with Session(db.engine) as sesion:
+        assert sesion.get(SolicitudDB, sid).fecha_eliminacion is not None
 
 
 def test_vuelo_crud_y_borrado_con_historial():
     vid = client.post("/vuelos", json=VUELO).json()["id"]
     assert client.get(f"/vuelos/{vid}").json()["estado_precio"] == "estimado"
     assert client.delete(f"/vuelos/{vid}").status_code == 200
-    assert any(int(f["id"]) == vid for f in filas("eliminados", "vuelos"))
+    with Session(db.engine) as sesion:
+        assert sesion.get(VueloDB, vid).fecha_eliminacion is not None
     assert client.post(f"/vuelos/{vid}/restaurar").status_code == 200
 
 
@@ -142,6 +140,21 @@ def test_itinerario_calcula_total_y_valida_relaciones():
     iid = r.json()["id"]
     assert client.delete(f"/itinerarios/{iid}").status_code == 200
     assert client.get("/itinerarios/historial").json()
+
+
+def test_no_se_elimina_padre_con_itinerarios_activos_y_restaurar_valida_relaciones():
+    did = client.post("/destinos", json=DESTINO).json()["id"]
+    sid = client.post("/solicitudes", json=SOLICITUD).json()["id"]
+    payload = {"solicitud_id": sid, "destino_id": did, "dias": 4, "costo_vuelo": 0,
+               "costo_transporte_local": 100, "costo_alojamiento": 200, "costo_alimentacion": 300,
+               "costo_actividades": 400, "recomendacion": "Consultar disponibilidad local."}
+    iid = client.post("/itinerarios", json=payload).json()["id"]
+    assert client.delete(f"/destinos/{did}").status_code == 409
+    assert client.delete(f"/itinerarios/{iid}").status_code == 200
+    assert client.delete(f"/destinos/{did}").status_code == 200
+    assert client.post(f"/itinerarios/{iid}/restaurar").status_code == 400
+    assert client.post(f"/destinos/{did}/restaurar").status_code == 200
+    assert client.post(f"/itinerarios/{iid}/restaurar").status_code == 200
 
 
 def test_recomendaciones_filtra_por_presupuesto_y_dias():
