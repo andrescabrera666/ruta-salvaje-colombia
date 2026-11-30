@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: ruta-salvaje-colombia
+    runtime: python
+    branch: entrega-final
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: |
+      set -e
+      if [ "${CARGAR_DEMO:-false}" = "true" ]; then
+        python -m app.importar_csv data/demo --si-vacia
+      fi
+      exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT"
+    healthCheckPath: /salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: ENVIRONMENT
+        value: production
+      - key: CARGAR_DEMO
+        value: "true"
+      - key: MEDIA_BACKEND
+        value: supabase
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        sync: false
