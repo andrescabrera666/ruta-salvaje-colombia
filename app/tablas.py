@@ -1,12 +1,13 @@
 """Tablas del dominio. Los modelos Pydantic en models.py describen la API."""
 from datetime import datetime
 
+from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel
 
 
 class Registro(SQLModel):
     id: int | None = Field(default=None, primary_key=True)
-    fecha_eliminacion: datetime | None = Field(default=None, index=True)
+    fecha_eliminacion: datetime | None = Field(default=None, index=True, sa_type=DateTime)
 
 
 class DestinoDB(Registro, table=True):
@@ -42,7 +43,7 @@ class VueloDB(Registro, table=True):
     precio: float
     proveedor: str
     url_compra: str
-    fecha_consulta: datetime | None = None
+    fecha_consulta: datetime | None = Field(default=None, sa_type=DateTime)
     estado_precio: str
 
 
