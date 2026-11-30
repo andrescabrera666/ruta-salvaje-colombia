@@ -1,0 +1,4 @@
+ciudad_origen,ciudad_destino,precio,proveedor,url_compra,fecha_consulta,estado_precio,id
+Medellín,Santa Marta,280000,Avianca,https://www.avianca.com/,,estimado,1
+Bogotá,Inírida,450000,SATENA,https://www.satena.com/,,estimado,2
+Bogotá,La Macarena,360000,SATENA,https://www.satena.com/,,estimado,3

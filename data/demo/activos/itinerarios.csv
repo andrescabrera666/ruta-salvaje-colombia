@@ -1,0 +1,6 @@
+solicitud_id,destino_id,vuelo_id,dias,costo_vuelo,costo_transporte_local,costo_alojamiento,costo_alimentacion,costo_actividades,recomendacion,id,costo_total
+1,4,1,2,560000,160000,400000,200000,120000,Volar a Santa Marta y continuar por tierra hasta el parque. Confirmar fechas de cierre antes de viajar.,1,1440000
+2,1,2,4,450000,180000,250000,160000,200000,Acordar la navegación desde Inírida y la caminata con un guía de una comunidad local.,2,1240000
+3,3,3,3,360000,120000,300000,150000,250000,Verificar la temporada de apertura del río y reservar el acompañamiento de un operador autorizado.,3,1180000
+4,4,,2,0,160000,400000,200000,120000,Salir por tierra desde Santa Marta y consultar el acceso al sendero elegido.,4,880000
+5,2,,2,0,50000,160000,90000,40000,Llegar a Salento por tierra desde Armenia y continuar al valle en transporte local.,5,340000

@@ -1,0 +1,7 @@
+nombre,departamento,descripcion,tipo_turismo,dias_recomendados,costo_transporte_local,costo_alojamiento,costo_alimentacion,costo_actividades,id,imagen_url
+Cerros de Mavecure,Guainía,Navegación desde Inírida y caminata guiada para observar los cerros de granito junto al río Inírida.,Aventura y naturaleza,4,180000,250000,160000,200000,1,/static/fotos/mavecure.jpg
+Valle de Cocora,Quindío,"Caminata entre palmas de cera cerca de Salento, con paradas para observar el paisaje de montaña.",Senderismo,2,50000,160000,90000,40000,2,/static/fotos/cocora.jpg
+Caño Cristales,Meta,Recorrido guiado desde La Macarena por senderos y sectores autorizados del río de colores.,Ecoturismo,3,120000,300000,150000,250000,3,/static/fotos/cristales.jpg
+Parque Tayrona,Magdalena,Playas y senderos de bosque tropical en la costa del Caribe cerca de Santa Marta.,Playa y naturaleza,2,80000,200000,100000,60000,4,/static/fotos/tayrona.jpg
+Desierto de la Tatacoa,Huila,Recorrido por los senderos secos cerca de Villavieja y observación del cielo al anochecer.,Astroturismo,2,85000,145000,95000,65000,5,/static/fotos/tatacoa.jpg
+Santuario de Iguaque,Boyacá,"Salida desde Villa de Leyva hacia el bosque andino de Iguaque, con caminata por los senderos habilitados.",Senderismo,2,60000,165000,95000,100000,6,/static/fotos/iguaque.jpg
