@@ -19,6 +19,7 @@ class DestinoCreate(BaseModel):
 
 class Destino(DestinoCreate):
     id: int = Field(gt=0)
+    imagen_url: str | None = None
 
 
 class SolicitudViajeCreate(BaseModel):
