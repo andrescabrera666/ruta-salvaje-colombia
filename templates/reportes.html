@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes de viajes{% endblock %}
+{% block contenido %}
+<section class="wrap inner">
+  <h1>Reportes de viajes</h1>
+  <p class="lead">Una lectura de los destinos, las solicitudes y los itinerarios activos en Ruta Salvaje.</p>
+  <dl class="stats">
+    <div><dt>Destinos activos</dt><dd>{{ total_destinos }}</dd></div>
+    <div><dt>Solicitudes de viaje</dt><dd>{{ total_solicitudes }}</dd></div>
+    <div><dt>Itinerarios activos</dt><dd>{{ total_itinerarios }}</dd></div>
+    <div><dt>Presupuesto promedio por grupo</dt><dd>{{ presupuesto|cop if presupuesto is not none else 'Sin datos' }}</dd></div>
+  </dl>
+  <div class="panel">
+    <h2>Destinos con más itinerarios</h2>
+    <p>El reporte cuenta cuántos itinerarios activos tienen asociado cada destino.</p>
+    {% if ranking %}
+      <ol class="ranking">{% for nombre, cantidad in ranking %}
+        <li><div><span>{{ nombre }}</span><strong>{{ cantidad }} {{ 'itinerario' if cantidad == 1 else 'itinerarios' }}</strong></div>
+        <meter min="0" max="{{ maximo }}" value="{{ cantidad }}" aria-label="Itinerarios en {{ nombre }}">{{ cantidad }} de {{ maximo }}</meter></li>
+      {% endfor %}</ol>
+    {% else %}<p class="nota">El gráfico aparecerá al registrar un itinerario asociado a un destino.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "componentes.html" import volver %}
+{% block titulo %}{{ titulo_registro(entidad, registro) }}{% endblock %}
+{% block contenido %}
+<section class="wrap inner">
+  {{ volver(entidades[entidad][0], '/web/' ~ entidad) }}
+  <div class="page-head"><div>
+    {% if entidad == 'destinos' %}<span class="overline">{{ registro.departamento }}</span>{% endif %}
+    <h1>{{ titulo_registro(entidad, registro) }}</h1>
+    {% if entidad == 'destinos' %}<p class="lead">{{ registro.tipo_turismo }} · {{ registro.dias_recomendados }} días recomendados</p>{% endif %}
+  </div><div class="actions">
+    {% if entidad == 'solicitudes' %}<a class="btn" href="/web/solicitudes/{{ registro.id }}/recomendaciones">Ver recomendaciones</a>{% endif %}
+    <a class="btn light" href="/web/{{ entidad }}/{{ registro.id }}/editar">Editar</a><a class="btn light" href="/web/{{ entidad }}/{{ registro.id }}/eliminar">Eliminar</a>
+  </div></div>
+  <div class="detail-layout">
+    {% if entidad == 'destinos' and registro.imagen_url %}<img class="detail-image" src="{{ registro.imagen_url }}" alt="Fotografía de {{ registro.nombre }}">{% endif %}
+    <div class="panel details">
+      <dl>{% for etiqueta, valor, enlace in filas %}<div><dt>{{ etiqueta }}</dt><dd>{% if enlace %}<a href="{{ enlace }}">{{ valor }}</a>{% elif valor is none %}Sin registrar{% else %}{{ valor }}{% endif %}</dd></div>{% endfor %}</dl>
+      {% if entidad == 'destinos' %}<p class="detalle-total"><span>Estimado por persona</span><strong>{{ registro|costo_destino|cop }}</strong></p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

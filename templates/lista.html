@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "componentes.html" import tarjeta, buscador %}
+{% block titulo %}{{ entidades[entidad][0] }}{% endblock %}
+{% block contenido %}
+<section class="wrap inner">
+  <div class="page-head"><div>
+    <h1>{{ 'Catálogo de destinos' if entidad == 'destinos' else entidades[entidad][0] }}</h1>
+    <p class="lead">{{ {'destinos':'Explora los destinos naturales de Colombia y consulta el costo estimado por persona.', 'solicitudes':'Consulta los planes de viaje y los destinos recomendados para cada grupo.', 'vuelos':'Consulta las rutas aéreas y sus precios de referencia.', 'itinerarios':'Consulta los planes que reúnen una solicitud, un destino y sus costos.'}[entidad] }}</p>
+  </div><div class="actions"><a class="btn" href="/web/{{ entidad }}/nuevo">Registrar {{ entidades[entidad][1] }}</a><a class="btn light" href="/web/{{ entidad }}/historial">Historial</a></div></div>
+  {% if entidad == 'destinos' %}
+    {{ buscador(q) }}
+    {% if q %}<p class="search-summary">{{ registros|length }} {{ 'resultado' if registros|length == 1 else 'resultados' }} para «{{ q }}». <a href="/web/destinos">Limpiar búsqueda</a></p>{% endif %}
+  {% endif %}
+  {% if registros %}
+    {% if entidad == 'destinos' %}
+      <div class="cards catalogo">{% for d in registros %}{{ tarjeta(d) }}{% endfor %}</div>
+    {% else %}
+      <ul class="records">
+      {% for r in registros %}
+        <li><a href="/web/{{ entidad }}/{{ r.id }}"><div><strong>{{ titulo_registro(entidad, r) }}</strong>
+          <span>{% if entidad == 'solicitudes' %}{{ r.preferencia_turistica }} · {{ r.numero_personas }} {{ 'viajero' if r.numero_personas == 1 else 'viajeros' }} · {{ r.dias_disponibles }} días{% elif entidad == 'vuelos' %}{{ r.proveedor }} · {{ r.estado_precio|capitalize }}{% else %}Solicitud {{ r.solicitud_id }} · {{ r.dias }} días{% endif %}</span></div>
+          <div class="record-end"><b>{{ (r.presupuesto if entidad == 'solicitudes' else r.precio if entidad == 'vuelos' else r.costo_total)|cop }}</b><span aria-hidden="true">↗</span></div>
+        </a></li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <div class="vacio"><h2>{{ 'Sin coincidencias' if q else 'Aún no hay registros' }}</h2><p>{{ 'Prueba con otro nombre, departamento o tipo de turismo.' if q else 'Puedes registrar el primero con el formulario de esta sección.' }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,10 +1,18 @@
 from contextlib import asynccontextmanager
 from decimal import Decimal
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.routers import crud_router
-from app.database import crear_tablas, destinos, solicitudes, vuelos, itinerarios
+from app.database import crear_tablas, destinos, engine, itinerarios, solicitudes, vuelos
+from app.media import router_multimedia
+from app.negociacion import representacion_inicio
+from app.web import construir_router, inicio_html
 from models import (
     Destino, DestinoCreate, Itinerario, ItinerarioCreate,
     SolicitudViaje, SolicitudViajeCreate, Vuelo, VueloCreate,
@@ -34,9 +42,26 @@ app = FastAPI(
 )
 
 
-@app.get("/", tags=["Inicio"], summary="Inicio")
-def inicio():
+@app.get("/", tags=["Inicio"], summary="Inicio",
+         responses={200: {"content": {"text/html": {"schema": {"type": "string"}}}},
+                    406: {"description": "Formato solicitado no disponible"}})
+def inicio(request: Request, response: Response):
+    if representacion_inicio(request.headers.get("accept", "")) == "text/html":
+        pagina: HTMLResponse = inicio_html(request, destinos)
+        pagina.headers["Vary"] = "Accept"
+        return pagina
+    response.headers["Vary"] = "Accept"
     return {"mensaje": "Bienvenido a Ruta Salvaje Colombia", "documentacion": "/docs"}
+
+
+@app.get("/salud", tags=["Inicio"], summary="Comprobar la conexión a la base de datos")
+def salud():
+    try:
+        with engine.connect() as conexion:
+            conexion.execute(text("SELECT 1"))
+    except SQLAlchemyError as error:
+        raise HTTPException(503, "Base de datos temporalmente no disponible.") from error
+    return {"estado": "disponible"}
 
 
 # ---------------- DESTINOS ----------------
@@ -117,3 +142,10 @@ def recomendar_destinos(solicitud_id: int):
                     "La tarifa aérea se cotiza por separado. "
                     "Verifica precios y logística antes de reservar.",
             "opciones": opciones}
+
+
+app.include_router(router_multimedia(destinos))
+app.include_router(construir_router(
+    destinos, solicitudes, vuelos, itinerarios, preparar_itinerario, recomendar_destinos,
+))
+app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")

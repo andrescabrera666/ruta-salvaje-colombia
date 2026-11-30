@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Guía de destinos naturales{% endblock %} · Ruta Salvaje Colombia</title>
+  <link rel="stylesheet" href="/static/guia.css">
+</head>
+<body>
+  <a class="skip" href="#principal">Ir al contenido</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="/" aria-label="Ruta Salvaje Colombia, inicio">
+        <span class="brand-symbol" aria-hidden="true"><i></i><b></b></span>
+        <span>Ruta Salvaje<small>Colombia</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Secciones">
+        {% for llave, datos in entidades.items() %}
+          <a href="/web/{{ llave }}" {% if entidad|default('') == llave %}aria-current="page"{% endif %}>{{ datos[0] }}</a>
+        {% endfor %}
+        <a href="/web/reportes" {% if request.url.path == '/web/reportes' %}aria-current="page"{% endif %}>Reportes</a>
+      </nav>
+      <a class="header-action" href="/web/solicitudes/nuevo">Planear viaje <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="principal">{% block contenido %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-name">Ruta Salvaje Colombia</span>
+      <div><a href="/docs">Documentación de la API</a><a href="/static/fotos/creditos.html">Créditos fotográficos</a></div>
+    </div>
+  </footer>
+</body>
+</html>

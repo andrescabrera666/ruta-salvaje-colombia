@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "componentes.html" import volver %}
+{% block titulo %}Confirmar eliminación{% endblock %}
+{% block contenido %}
+<section class="wrap inner narrow">
+  {{ volver('Volver al registro', '/web/' ~ entidad ~ '/' ~ registro.id) }}
+  <h1>¿Eliminar este registro?</h1>
+  <div class="panel"><h2>{{ titulo_registro(entidad, registro) }}</h2><p>El registro pasará al historial de {{ entidades[entidad][0]|lower }}, donde podrás restaurarlo.</p>
+  <form class="form-actions" method="post" action="{{ request.url.path }}"><button class="btn danger" type="submit">Confirmar eliminación</button><a class="btn light" href="/web/{{ entidad }}/{{ registro.id }}">Cancelar</a></form></div>
+</section>
+{% endblock %}

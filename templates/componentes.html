@@ -1,0 +1,29 @@
+{% macro tarjeta(destino) %}
+<article class="destino-card">
+  <a class="card-link" href="/web/destinos/{{ destino.id }}">
+    <div class="card-photo">
+      {% if destino.imagen_url %}<img src="{{ destino.imagen_url }}" alt="" loading="lazy">{% else %}<span class="sin-foto">Destino sin fotografía</span>{% endif %}
+      <span class="duration">{{ destino.dias_recomendados }} {{ 'día' if destino.dias_recomendados == 1 else 'días' }}</span>
+    </div>
+    <div class="card-body">
+      <span class="overline">{{ destino.departamento }}</span>
+      <h3>{{ destino.nombre }}</h3>
+      <p>{{ destino.tipo_turismo }}</p>
+      <div class="card-bottom"><span><b>{{ destino|costo_destino|cop }}</b> / persona</span><span class="arrow" aria-hidden="true">↗</span></div>
+    </div>
+  </a>
+</article>
+{% endmacro %}
+
+{% macro buscador(q='', portada=false) %}
+<form class="buscador{% if portada %} buscador-hero{% endif %}" action="/web/destinos" method="get" role="search">
+  <label class="sr-only" for="q">Buscar por destino, departamento o tipo de turismo</label>
+  <span class="lupa" aria-hidden="true"></span>
+  <input name="q" id="q" type="search" value="{{ q }}" maxlength="150" placeholder="Destino, departamento o tipo de turismo">
+  <button type="submit">Buscar <span aria-hidden="true">→</span></button>
+</form>
+{% endmacro %}
+
+{% macro volver(texto, url) %}
+<a class="volver" href="{{ url }}"><span aria-hidden="true">←</span> {{ texto }}</a>
+{% endmacro %}

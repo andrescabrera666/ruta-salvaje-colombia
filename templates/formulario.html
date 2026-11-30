@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "componentes.html" import volver %}
+{% block titulo %}{{ 'Editar' if registro_id else 'Registrar' }} {{ entidades[entidad][1] }}{% endblock %}
+{% block contenido %}
+<section class="wrap inner narrow">
+  {{ volver(entidades[entidad][0], '/web/' ~ entidad) }}
+  <h1>{{ 'Editar' if registro_id else 'Registrar' }} {{ entidades[entidad][1] }}</h1>
+  {% if entidad == 'destinos' %}<p class="lead">Indica los costos por persona para toda la estancia recomendada, en pesos colombianos.</p>
+  {% elif entidad == 'solicitudes' %}<p class="lead">Registra el presupuesto total del grupo para consultar destinos recomendados.</p>
+  {% elif entidad == 'itinerarios' %}<p class="lead">Selecciona los registros de este viaje e ingresa los costos del itinerario en pesos colombianos.</p>{% endif %}
+  {% if errores %}<div role="alert" class="alert"><strong>Revisa el formulario.</strong> {{ errores.get('general', 'Corrige los campos señalados para guardar el registro.') }}</div>{% endif %}
+  <form class="edit-form panel" method="post" action="{{ request.url.path }}"{% if entidad == 'destinos' %} enctype="multipart/form-data"{% endif %}>
+    <div class="form-grid">
+    {% for campo in campos %}
+      {% set nombre = campo.nombre %}
+      {% set actual = valores.get(nombre, campo.default)|valor_html %}
+      <div class="field {% if campo.tipo == 'textarea' %}full{% endif %}">
+        <label for="f-{{ nombre }}">{{ campo.etiqueta }}{% if not campo.obligatorio %} <small>(opcional)</small>{% endif %}</label>
+        {% set invalido = errores.get(nombre) %}
+        {% if campo.tipo == 'select' %}
+          <select name="{{ nombre }}" id="f-{{ nombre }}" {% if campo.obligatorio %}required{% endif %} {% if invalido %}aria-invalid="true" aria-describedby="err-{{ nombre }}"{% endif %}>
+            <option value="">{{ 'Selecciona una opción' if campo.obligatorio else 'Sin seleccionar' }}</option>
+            {% for llave, texto in campo.opciones %}<option value="{{ llave }}" {% if llave == actual %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+          </select>
+          {% if campo.obligatorio and not campo.opciones %}<small>Registra primero una opción en la sección correspondiente.</small>{% endif %}
+        {% elif campo.tipo == 'textarea' %}
+          <textarea name="{{ nombre }}" id="f-{{ nombre }}" rows="3" {{ campo.attrs|xmlattr }} {% if campo.obligatorio %}required{% endif %} {% if invalido %}aria-invalid="true" aria-describedby="err-{{ nombre }}"{% endif %}>{{ actual }}</textarea>
+        {% else %}
+          <input name="{{ nombre }}" id="f-{{ nombre }}" type="{{ campo.tipo }}" value="{{ actual }}" {{ campo.attrs|xmlattr }} {% if campo.obligatorio %}required{% endif %} {% if invalido %}aria-invalid="true" aria-describedby="err-{{ nombre }}"{% endif %}>
+        {% endif %}
+        {% if invalido %}<span class="field-error" id="err-{{ nombre }}">{{ invalido }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    {% if entidad == 'destinos' %}
+      <div class="field full"><label for="imagen">Fotografía del destino <small>(opcional)</small></label>
+        <input type="file" id="imagen" name="imagen" accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-hint{% if errores.imagen %} err-imagen{% endif %}" {% if errores.imagen %}aria-invalid="true"{% endif %}>
+        <small id="imagen-hint">JPEG, PNG o WebP. Máximo 5 MiB y 16 megapíxeles.{% if registro_id %} Elige un archivo para cambiar la imagen actual.{% endif %}</small>
+        {% if errores.imagen %}<span class="field-error" id="err-imagen">{{ errores.imagen }}</span>{% endif %}
+      </div>
+    {% endif %}
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">Guardar {{ entidades[entidad][1] }}</button>
+    <a class="btn light" href="/web/{{ entidad }}{% if registro_id %}/{{ registro_id }}{% endif %}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}

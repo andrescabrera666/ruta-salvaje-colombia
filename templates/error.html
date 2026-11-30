@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}No se pudo completar la operación{% endblock %}
+{% block contenido %}
+<section class="wrap inner narrow">
+  <div class="panel"><span class="overline">Error {{ codigo }}</span><h1>No se pudo completar la operación</h1><p>{{ mensaje }}</p>
+    <a class="btn" href="{{ '/web/' ~ entidad if entidad in entidades else '/' }}">Volver a {{ entidades[entidad][0]|lower if entidad in entidades else 'inicio' }}</a>
+  </div>
+</section>
+{% endblock %}

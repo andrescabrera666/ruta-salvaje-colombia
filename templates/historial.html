@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "componentes.html" import volver %}
+{% block titulo %}Historial de {{ entidades[entidad][0]|lower }}{% endblock %}
+{% block contenido %}
+<section class="wrap inner">
+  {{ volver(entidades[entidad][0], '/web/' ~ entidad) }}
+  <h1>Historial de {{ entidades[entidad][0]|lower }}</h1>
+  {% if registros %}
+  <ul class="records">
+    {% for r in registros %}
+      <li class="history-row"><div><strong>{% if entidad == 'destinos' %}{{ r.nombre }}{% elif entidad == 'vuelos' %}{{ r.ciudad_origen }} → {{ r.ciudad_destino }}{% elif entidad == 'solicitudes' %}Solicitud {{ r.id }} · {{ r.ciudad_origen }}{% else %}Itinerario {{ r.id }}{% endif %}</strong><span>Fecha de eliminación · {{ (r.fecha_eliminacion|string)[:19]|replace('T', ' ') }}</span></div>
+      <form method="post" action="/web/{{ entidad }}/{{ r.id }}/restaurar"><button class="btn light" type="submit">Restaurar</button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="vacio"><p>El historial está vacío.</p></div>{% endif %}
+</section>
+{% endblock %}

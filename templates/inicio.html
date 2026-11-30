@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "componentes.html" import tarjeta, buscador %}
+{% block contenido %}
+<section class="hero">
+  <img class="hero-image" src="/static/fotos/mavecure.jpg" alt="El río Inírida a los pies de los Cerros de Mavecure, en Guainía" fetchpriority="high">
+  <div class="hero-shade"></div>
+  <div class="wrap hero-inner">
+    <h1>Colombia,<br><em>al natural.</em></h1>
+    <p>Encuentra destinos para tu próximo viaje según tu presupuesto, tus días disponibles y la naturaleza que quieres explorar.</p>
+    {{ buscador(portada=true) }}
+  </div>
+  <div class="hero-credit"><span aria-hidden="true">⌖</span> Cerros de Mavecure, Guainía</div>
+</section>
+<section class="wrap home-destinos">
+  <div class="section-head"><h2>Destinos para explorar</h2><a class="text-link" href="/web/destinos">Ver el catálogo <span aria-hidden="true">→</span></a></div>
+  {% if destinos %}
+    <div class="cards">{% for d in destinos %}{{ tarjeta(d) }}{% endfor %}</div>
+  {% else %}
+    <div class="vacio"><p>El catálogo está listo para el primer destino.</p><a class="btn" href="/web/destinos/nuevo">Registrar destino</a></div>
+  {% endif %}
+</section>
+{% endblock %}

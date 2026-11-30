@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "componentes.html" import volver %}
+{% block titulo %}Recomendaciones del viaje{% endblock %}
+{% block contenido %}
+<section class="wrap inner">
+  {{ volver('Solicitud ' ~ solicitud.id, '/web/solicitudes/' ~ solicitud.id) }}
+  <h1>Destinos recomendados</h1>
+  <p class="lead">{{ solicitud.ciudad_origen }} · {{ solicitud.numero_personas }} {{ 'viajero' if solicitud.numero_personas == 1 else 'viajeros' }} · {{ solicitud.dias_disponibles }} días disponibles · {{ solicitud.presupuesto|cop }} de presupuesto total.</p>
+  {% if resultado.opciones %}
+    <p>Primero aparecen las opciones que coinciden con tu preferencia de {{ solicitud.preferencia_turistica|lower }}.</p>
+    <ul class="records">{% for op in resultado.opciones %}
+      <li><a href="/web/destinos/{{ op.destino.id }}"><div><strong>{{ op.destino.nombre }}</strong><span>{{ op.destino.departamento }} · {{ op.destino.dias_recomendados }} días · {{ op.destino.tipo_turismo }}</span></div>
+      <div class="record-cost"><b>{{ op.costo_base_estimado_grupo|cop }} por grupo</b><span>{{ op.costo_base_estimado_por_persona|cop }} por persona</span></div></a></li>
+    {% endfor %}</ul>
+  {% else %}<div class="vacio"><h2>Sin destinos dentro de tus límites</h2><p>Puedes ajustar los días, el número de viajeros o el presupuesto para probar otra búsqueda.</p><a class="btn" href="/web/solicitudes/{{ solicitud.id }}/editar">Editar solicitud</a></div>{% endif %}
+  <p class="nota">{{ resultado.nota }}</p>
+</section>
+{% endblock %}
